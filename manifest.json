@@ -1,0 +1,21 @@
+{
+  "name": "Painel Anual de Reposição de Provas",
+  "short_name": "Reposição Anual",
+  "description": "Painel anual de reposição de provas com três trimestres, armazenamento local e funcionamento offline.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

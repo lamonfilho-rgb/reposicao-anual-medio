@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Anual de Reposição de Provas</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #dbe3ef;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --green: #047857;
+      --green-soft: #d1fae5;
+      --yellow: #92400e;
+      --yellow-soft: #fef3c7;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 24px; }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 { margin: 0 0 8px; font-size: 30px; }
+    .hero p { margin: 0; line-height: 1.5; max-width: 980px; color: rgba(255,255,255,0.96); }
+
+    .tabs, .subtabs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tabs { margin: 20px 0; }
+    .subtabs { margin: 0 0 18px; }
+
+    .tab-btn, .subtab-btn {
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+      border-radius: 999px;
+    }
+
+    .tab-btn {
+      background: #e5e7eb;
+      color: var(--text);
+      padding: 12px 18px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .subtab-btn {
+      background: #eef2ff;
+      color: #374151;
+      padding: 10px 16px;
+    }
+
+    .subtab-btn.active {
+      background: var(--purple);
+      color: white;
+    }
+
+    .tab-panel, .subtab-panel { display: none; }
+    .tab-panel.active, .subtab-panel.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      border: 1px solid var(--line);
+    }
+
+    .card h2, .card h3 { margin-top: 0; }
+
+    .section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge.blue { background: var(--primary-soft); color: var(--primary); }
+    .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.yellow { background: var(--yellow-soft); color: var(--yellow); }
+    .badge.purple { background: var(--purple-soft); color: var(--purple); }
+
+    .day-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fbfdff;
+    }
+
+    .day-box h4 { margin: 0 0 10px; font-size: 16px; }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    label.option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    label.option:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    input[type="checkbox"], input[type="date"], input[type="text"] { accent-color: var(--primary); }
+
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+    .report-list { display: grid; gap: 12px; margin-top: 12px; }
+
+    .report-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .report-item strong { display: block; margin-bottom: 6px; font-size: 16px; }
+
+    .pill {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pill.blue { background: var(--primary-soft); color: var(--primary); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.yellow { background: var(--yellow-soft); color: var(--yellow); }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+    button.action {
+      border: 0;
+      cursor: pointer;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fbfdff;
+    }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .field small {
+      display: block;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+      background: white;
+    }
+
+    .summary-box {
+      background: #f8fbff;
+      border: 1px dashed #93c5fd;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+
+    .table-like { display: grid; gap: 10px; margin-top: 12px; }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.25fr;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: white;
+      align-items: center;
+    }
+
+    .weekly-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .week-col {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfdff;
+      min-height: 180px;
+      overflow: hidden;
+    }
+
+    .week-col h4 {
+      margin: 0;
+      padding: 12px;
+      background: #eef4ff;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+
+    .week-date {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    .week-content { padding: 10px; display: grid; gap: 10px; }
+
+    .week-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      padding: 10px;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 16px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      background: #fcfcfd;
+    }
+
+    .stable-report-shell { min-height: 320px; }
+
+    .tint-ad {
+      background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+      border-color: #bfd5ff;
+    }
+
+    .tint-st {
+      background: linear-gradient(180deg, #f6fcf9 0%, #eaf8f0 100%);
+      border-color: #b8e3ca;
+    }
+
+    .tint-sim {
+      background: linear-gradient(180deg, #fffaf2 0%, #fff2d9 100%);
+      border-color: #f2d39a;
+    }
+
+    .section-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .section-chip.ad { background: #dbeafe; color: #1d4ed8; }
+    .section-chip.st { background: #d1fae5; color: #047857; }
+    .section-chip.sim { background: #fef3c7; color: #92400e; }
+
+    .trimester-head {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+
+    .week-block {
+      margin-top: 14px;
+      padding-top: 6px;
+    }
+
+    .week-block-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--purple);
+      margin: 0 0 8px;
+    }
+
+    @media (max-width: 1100px) {
+      .weekly-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .table-row { grid-template-columns: 1fr; }
+      .weekly-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+<link rel="manifest" href="./manifest.json">
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Painel Anual de Reposição de Provas</h1>
+      <p>
+        Agora o painel contempla o <strong>1º, 2º e 3º trimestres</strong>, mantendo a mesma lógica de consolidação automática: <strong>prova única por disciplina</strong> entre AD e ST, redação unificada entre AD e 1º dia do simulado, e rotina semanal alimentada pela aba administrativa de cada trimestre.
+      </p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="painelAluno">Painel do estudante</button>
+      <button class="tab-btn" data-tab="painelAdmin">Painel administrativo 🔒</button>
+    </div>
+
+    <section id="painelAluno" class="tab-panel active">
+      <div class="subtabs">
+        <button class="subtab-btn active" data-parent="painelAluno" data-subtab="aluno_T1">1º Trimestre</button>
+        <button class="subtab-btn" data-parent="painelAluno" data-subtab="aluno_T2">2º Trimestre</button>
+        <button class="subtab-btn" data-parent="painelAluno" data-subtab="aluno_T3">3º Trimestre</button>
+      </div>
+      <section id="aluno_T1" class="subtab-panel active"></section>
+      <section id="aluno_T2" class="subtab-panel"></section>
+      <section id="aluno_T3" class="subtab-panel"></section>
+    </section>
+
+    <section id="painelAdmin" class="tab-panel">
+      <div class="subtabs">
+        <button class="subtab-btn active" data-parent="painelAdmin" data-subtab="admin_T1">1º Trimestre</button>
+        <button class="subtab-btn" data-parent="painelAdmin" data-subtab="admin_T2">2º Trimestre</button>
+        <button class="subtab-btn" data-parent="painelAdmin" data-subtab="admin_T3">3º Trimestre</button>
+      </div>
+      <section id="admin_T1" class="subtab-panel active"></section>
+      <section id="admin_T2" class="subtab-panel"></section>
+      <section id="admin_T3" class="subtab-panel"></section>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'reposicao_painel_anual_v3';
+    const ADMIN_PASSWORD = '@Nacional#40';
+    let adminUnlocked = false;
+
+    const trimesterLabels = {
+      T1: '1º Trimestre',
+      T2: '2º Trimestre',
+      T3: '3º Trimestre'
+    };
+
+    const baseData = {
+      AD: {
+        '1º DIA': ['RED'],
+        '2º DIA': ['POR', 'SOC', 'BIO'],
+        '3º DIA': ['LIT', 'MAT', 'HIS'],
+        '4º DIA': ['ART', 'FIL', 'QUI'],
+        '5º DIA': ['ING', 'GEO', 'FIS']
+      },
+      ST: {
+        '1º DIA': ['POR', 'LIT', 'GEO', 'FIS', 'QUI', 'FIL'],
+        '2º DIA': ['ART', 'ING', 'HIS', 'MAT', 'BIO', 'SOC']
+      },
+      SIM: {
+        '1º DIA': ['RED', 'LC', 'CH'],
+        '2º DIA': ['CN', 'MT']
+      }
+    };
+
+    const labels = {
+      RED: 'Redação', POR: 'Português', SOC: 'Sociologia', BIO: 'Biologia',
+      LIT: 'Literatura', MAT: 'Matemática', HIS: 'História', ART: 'Arte',
+      FIL: 'Filosofia', QUI: 'Química', GEO: 'Geografia', FIS: 'Física',
+      ING: 'Inglês', LC: 'Linguagens e Códigos', CH: 'Ciências Humanas',
+      CN: 'Ciências da Natureza', MT: 'Matemática'
+    };
+
+    const trimesterConfigs = {
+      T1: {
+        prefix: { AD: 'AD1', ST: 'ST1', SIM: 'SIM1' },
+        defaults: {
+          RED_UNIFICADA: { date: '2026-05-11', time: '19:00 às 22:30' },
+          LC: { date: '2026-05-11', time: '19:00 às 22:30' },
+          CH: { date: '2026-05-11', time: '19:00 às 22:30' },
+          CN: { date: '2026-05-12', time: '19:00 às 22:30' },
+          MT: { date: '2026-05-12', time: '19:00 às 22:30' },
+          POR: { date: '2026-05-13', time: '19:00 às 22:30' },
+          SOC: { date: '2026-05-13', time: '19:00 às 22:30' },
+          BIO: { date: '2026-05-13', time: '19:00 às 22:30' },
+          LIT: { date: '2026-05-14', time: '19:00 às 22:30' },
+          MAT: { date: '2026-05-14', time: '19:00 às 22:30' },
+          HIS: { date: '2026-05-14', time: '19:00 às 22:30' },
+          ART: { date: '2026-05-15', time: '19:00 às 22:30' },
+          FIL: { date: '2026-05-15', time: '19:00 às 22:30' },
+          QUI: { date: '2026-05-15', time: '19:00 às 22:30' },
+          ING: { date: '2026-05-16', time: '08:00 às 11:30' },
+          GEO: { date: '2026-05-16', time: '08:00 às 11:30' },
+          FIS: { date: '2026-05-16', time: '08:00 às 11:30' }
+        }
+      },
+      T2: {
+        prefix: { AD: 'AD2', ST: 'ST2', SIM: 'SIM2' },
+        defaults: {
+          RED_UNIFICADA: { date: '2026-09-08', time: '19:00 às 22:30' },
+          LC: { date: '2026-09-08', time: '19:00 às 22:30' },
+          CH: { date: '2026-09-08', time: '19:00 às 22:30' },
+          CN: { date: '2026-09-09', time: '19:00 às 22:30' },
+          MT: { date: '2026-09-09', time: '19:00 às 22:30' },
+          POR: { date: '2026-09-10', time: '19:00 às 22:30' },
+          SOC: { date: '2026-09-10', time: '19:00 às 22:30' },
+          BIO: { date: '2026-09-10', time: '19:00 às 22:30' },
+          LIT: { date: '2026-09-11', time: '19:00 às 22:30' },
+          MAT: { date: '2026-09-11', time: '19:00 às 22:30' },
+          HIS: { date: '2026-09-11', time: '19:00 às 22:30' },
+          ART: { date: '2026-09-14', time: '19:00 às 22:30' },
+          FIL: { date: '2026-09-14', time: '19:00 às 22:30' },
+          QUI: { date: '2026-09-14', time: '19:00 às 22:30' },
+          ING: { date: '2026-09-15', time: '19:00 às 22:30' },
+          GEO: { date: '2026-09-15', time: '19:00 às 22:30' },
+          FIS: { date: '2026-09-15', time: '19:00 às 22:30' }
+        }
+      },
+      T3: {
+        prefix: { AD: 'AD3', ST: 'ST3', SIM: 'SIM3' },
+        defaults: {
+          RED_UNIFICADA: { date: '2026-12-11', time: '19:00 às 22:30' },
+          LC: { date: '2026-12-11', time: '19:00 às 22:30' },
+          CH: { date: '2026-12-11', time: '19:00 às 22:30' },
+          CN: { date: '2026-12-12', time: '08:00 às 11:30' },
+          MT: { date: '2026-12-12', time: '08:00 às 11:30' },
+          POR: { date: '2026-12-14', time: '19:00 às 22:30' },
+          SOC: { date: '2026-12-14', time: '19:00 às 22:30' },
+          BIO: { date: '2026-12-14', time: '19:00 às 22:30' },
+          LIT: { date: '2026-12-15', time: '19:00 às 22:30' },
+          MAT: { date: '2026-12-15', time: '19:00 às 22:30' },
+          HIS: { date: '2026-12-15', time: '19:00 às 22:30' },
+          ART: { date: '2026-12-16', time: '19:00 às 22:30' },
+          FIL: { date: '2026-12-16', time: '19:00 às 22:30' },
+          QUI: { date: '2026-12-16', time: '19:00 às 22:30' },
+          ING: { date: '2026-12-17', time: '19:00 às 22:30' },
+          GEO: { date: '2026-12-17', time: '19:00 às 22:30' },
+          FIS: { date: '2026-12-17', time: '19:00 às 22:30' }
+        }
+      }
+    };
+
+    const finalGroups = [
+      { key: 'RED_UNIFICADA', label: 'Redação', type: 'Redação unificada', applies: ['AD:RED', 'SIM:RED'] },
+      { key: 'POR', label: 'Português', type: 'Prova única AD/ST', applies: ['AD:POR', 'ST:POR'] },
+      { key: 'SOC', label: 'Sociologia', type: 'Prova única AD/ST', applies: ['AD:SOC', 'ST:SOC'] },
+      { key: 'BIO', label: 'Biologia', type: 'Prova única AD/ST', applies: ['AD:BIO', 'ST:BIO'] },
+      { key: 'LIT', label: 'Literatura', type: 'Prova única AD/ST', applies: ['AD:LIT', 'ST:LIT'] },
+      { key: 'MAT', label: 'Matemática', type: 'Prova única AD/ST', applies: ['AD:MAT', 'ST:MAT'] },
+      { key: 'HIS', label: 'História', type: 'Prova única AD/ST', applies: ['AD:HIS', 'ST:HIS'] },
+      { key: 'ART', label: 'Arte', type: 'Prova única AD/ST', applies: ['AD:ART', 'ST:ART'] },
+      { key: 'FIL', label: 'Filosofia', type: 'Prova única AD/ST', applies: ['AD:FIL', 'ST:FIL'] },
+      { key: 'QUI', label: 'Química', type: 'Prova única AD/ST', applies: ['AD:QUI', 'ST:QUI'] },
+      { key: 'GEO', label: 'Geografia', type: 'Prova única AD/ST', applies: ['AD:GEO', 'ST:GEO'] },
+      { key: 'FIS', label: 'Física', type: 'Prova única AD/ST', applies: ['AD:FIS', 'ST:FIS'] },
+      { key: 'ING', label: 'Inglês', type: 'Prova única AD/ST', applies: ['AD:ING', 'ST:ING'] },
+      { key: 'LC', label: 'Linguagens e Códigos', type: 'Simulado', applies: ['SIM:LC'] },
+      { key: 'CH', label: 'Ciências Humanas', type: 'Simulado', applies: ['SIM:CH'] },
+      { key: 'CN', label: 'Ciências da Natureza', type: 'Simulado', applies: ['SIM:CN'] },
+      { key: 'MT', label: 'Matemática', type: 'Simulado', applies: ['SIM:MT'] }
+    ];
+
+    function buildDefaultState() {
+      const state = {};
+      Object.keys(trimesterConfigs).forEach(trim => {
+        state[trim] = { checked: {}, schedule: {} };
+        finalGroups.forEach(group => {
+          state[trim].schedule[group.key] = {
+            date: trimesterConfigs[trim].defaults[group.key]?.date || '',
+            time: trimesterConfigs[trim].defaults[group.key]?.time || ''
+          };
+        });
+      });
+      return state;
+    }
+
+    function loadState() {
+      const defaults = buildDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        Object.keys(trimesterConfigs).forEach(trim => {
+          defaults[trim].checked = parsed?.[trim]?.checked || {};
+          finalGroups.forEach(group => {
+            defaults[trim].schedule[group.key] = {
+              date: parsed?.[trim]?.schedule?.[group.key]?.date || defaults[trim].schedule[group.key].date || '',
+              time: parsed?.[trim]?.schedule?.[group.key]?.time || defaults[trim].schedule[group.key].time || ''
+            };
+          });
+        });
+        return defaults;
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return 'Data ainda não definida';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatTime(timeStr) {
+      return timeStr || 'Horário ainda não definido';
+    }
+
+    function getWeekdayName(dateStr) {
+      if (!dateStr) return '';
+      const dt = new Date(dateStr + 'T00:00:00');
+      const names = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+      return names[dt.getDay()];
+    }
+
+    function checkboxId(trim, type, day, code) {
+      return `${trim}||${type}||${day}||${code}`;
+    }
+
+    function renderStudentPanel(trim) {
+      const prefix = trimesterConfigs[trim].prefix;
+      const root = document.getElementById(`aluno_${trim}`);
+      root.innerHTML = `
+        <div class="trimester-head">
+          <div>
+            <h2 style="margin:0 0 6px;">${trimesterLabels[trim]}</h2>
+            <div class="muted">Marcações e consolidação automática para ${prefix.AD}, ${prefix.ST} e ${prefix.SIM}.</div>
+          </div>
+          <span class="badge purple">${prefix.AD} · ${prefix.ST} · ${prefix.SIM}</span>
+        </div>
+
+        <div class="grid">
+          <div>
+            <div class="card">
+              <div class="section-title">
+                <h2 style="margin:0;">Marque o que o estudante perdeu</h2>
+                <span class="badge blue">salvamento automático</span>
+              </div>
+              <p class="muted">Tudo o que for marcado neste trimestre fica salvo no navegador.</p>
+
+              <div class="day-box tint-ad">
+                <div class="section-chip ad">Avaliação Discursiva</div>
+                <h4>${prefix.AD} · Avaliação Discursiva</h4>
+                <div class="muted" style="margin-bottom:10px;">Você pode marcar individualmente ou selecionar um dia inteiro.</div>
+                <div id="adContainer_${trim}"></div>
+              </div>
+
+              <div class="day-box tint-st">
+                <div class="section-chip st">Avaliação Somativa</div>
+                <h4>${prefix.ST} · Avaliação Somativa</h4>
+                <div class="muted" style="margin-bottom:10px;">Você pode marcar individualmente ou selecionar um dia inteiro.</div>
+                <div id="stContainer_${trim}"></div>
+              </div>
+
+              <div class="day-box tint-sim">
+                <div class="section-chip sim">Simulado</div>
+                <h4>${prefix.SIM} · Simulado</h4>
+                <div class="muted" style="margin-bottom:10px;">Você pode marcar individualmente ou selecionar um dia inteiro.</div>
+                <div id="simContainer_${trim}"></div>
+              </div>
+
+              <div class="actions">
+                <button class="action" type="button" onclick="clearChecksOnly('${trim}')">Limpar apenas marcações deste trimestre</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="section-title">
+                <h2 style="margin:0;">Relatório consolidado</h2>
+                <span class="badge green">acesso rápido</span>
+              </div>
+              <p class="muted">A lista abaixo já considera a prova única por disciplina neste trimestre.</p>
+              <div id="reportArea_${trim}" class="stable-report-shell"></div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+              <h3>Resumo da lógica</h3>
+              <div class="summary-box">
+                <div><span class="pill blue">${prefix.AD} + ${prefix.ST}</span> Mesma disciplina: faz apenas uma prova.</div>
+                <div style="margin-top:8px;"><span class="pill yellow">Redação</span> ${prefix.AD} + 1º dia do ${prefix.SIM}: faz apenas uma redação.</div>
+                <div style="margin-top:8px;"><span class="pill green">${prefix.SIM}</span> LC, CH, CN e MT seguem por área.</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+              <h3>Mapa rápido dos 6 dias de reposição</h3>
+              <p class="muted">As respectivas datas e horários estão definidos na aba administrativa deste trimestre.</p>
+              <div class="table-like">
+                <div class="table-row">
+                  <div><strong>1º DIA</strong></div>
+                  <div>Redação · LC · CH</div>
+                  <div><span class="muted">Redação (${prefix.AD}) + Linguagens e Ciências Humanas (${prefix.SIM})</span></div>
+                </div>
+                <div class="table-row">
+                  <div><strong>2º DIA</strong></div>
+                  <div>CN · MT</div>
+                  <div><span class="muted">Ciências da Natureza e Matemática (${prefix.SIM})</span></div>
+                </div>
+                <div class="table-row">
+                  <div><strong>3º DIA</strong></div>
+                  <div>Português · Sociologia · Biologia</div>
+                  <div><span class="muted">Prova única por disciplina</span></div>
+                </div>
+                <div class="table-row">
+                  <div><strong>4º DIA</strong></div>
+                  <div>Literatura · Matemática · História</div>
+                  <div><span class="muted">Prova única por disciplina</span></div>
+                </div>
+                <div class="table-row">
+                  <div><strong>5º DIA</strong></div>
+                  <div>Arte · Filosofia · Química</div>
+                  <div><span class="muted">Prova única por disciplina</span></div>
+                </div>
+                <div class="table-row">
+                  <div><strong>6º DIA</strong></div>
+                  <div>Inglês · Geografia · Física</div>
+                  <div><span class="muted">Prova única por disciplina</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+              <h3 style="margin:0 0 6px;">Rotina semanal das reposições</h3>
+              <p class="muted" style="margin:0;">Organização automática por dia da semana, com a data correspondente, horário, disciplina e tipo de prova.</p>
+              <div id="weeklyScheduleAluno_${trim}" style="margin-top:14px;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      buildSection(trim, `adContainer_${trim}`, 'AD');
+      buildSection(trim, `stContainer_${trim}`, 'ST');
+      buildSection(trim, `simContainer_${trim}`, 'SIM');
+      renderReport(trim);
+      renderWeeklySchedule(trim);
+    }
+
+    function renderAdminPanel(trim) {
+      const prefix = trimesterConfigs[trim].prefix;
+      const root = document.getElementById(`admin_${trim}`);
+      root.innerHTML = `
+        <div class="trimester-head">
+          <div>
+            <h2 style="margin:0 0 6px;">${trimesterLabels[trim]}</h2>
+            <div class="muted">Configuração administrativa de datas e horários para ${prefix.AD}, ${prefix.ST} e ${prefix.SIM}.</div>
+          </div>
+          <span class="badge purple">configuração do trimestre</span>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h2 style="margin:0;">Datas e horários das reposições</h2>
+            <span class="badge yellow">configuração administrativa</span>
+          </div>
+          <p class="muted">As datas e os horários deste trimestre podem ser alterados livremente aqui. Essas informações aparecem automaticamente no relatório e na rotina semanal do estudante.</p>
+          <div id="adminDates_${trim}" class="admin-grid"></div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <h3>Mapa das reposições finais</h3>
+          <p class="muted">Este quadro mostra a estrutura final de reposição considerada pelo sistema neste trimestre.</p>
+          <div id="adminMap_${trim}" class="table-like"></div>
+        </div>
+      `;
+      buildAdminDates(trim);
+      buildAdminMap(trim);
+    }
+
+    function buildSection(trim, containerId, type) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      const prefix = trimesterConfigs[trim].prefix[type];
+
+      Object.entries(baseData[type]).forEach(([day, items]) => {
+        const block = document.createElement('div');
+        block.className = 'day-box';
+
+        const allChecked = items.every(code => !!state[trim].checked[checkboxId(trim, type, day, code)]);
+
+        const header = document.createElement('div');
+        header.style.display = 'flex';
+        header.style.alignItems = 'center';
+        header.style.justifyContent = 'space-between';
+        header.style.gap = '10px';
+        header.style.marginBottom = '10px';
+        header.innerHTML = `
+          <h4 style="margin:0;">${day}</h4>
+          <label class="option" style="min-height:auto; padding:8px 10px; white-space:nowrap;">
+            <input type="checkbox" class="day-master" data-trim="${trim}" data-type="${type}" data-day="${day}" ${allChecked ? 'checked' : ''}>
+            <div><strong>Marcar todo o ${day}</strong></div>
+          </label>
+        `;
+        block.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'check-grid';
+
+        items.forEach(code => {
+          const id = checkboxId(trim, type, day, code);
+          const label = document.createElement('label');
+          label.className = 'option';
+          label.innerHTML = `
+            <input type="checkbox" data-id="${id}" data-trim="${trim}" ${state[trim].checked[id] ? 'checked' : ''}>
+            <div>
+              <strong>${labels[code]}</strong><br>
+              <span class="muted">${prefix} · ${day}</span>
+            </div>
+          `;
+          grid.appendChild(label);
+        });
+
+        block.appendChild(grid);
+        container.appendChild(block);
+      });
+
+      attachCheckboxEvents(trim);
+    }
+
+    function buildAdminDates(trim) {
+      const container = document.getElementById(`adminDates_${trim}`);
+      container.innerHTML = '';
+
+      finalGroups.forEach(group => {
+        const field = document.createElement('div');
+        field.className = 'field';
+        field.innerHTML = `
+          <label>${group.label}</label>
+          <input type="date" id="date_${trim}_${group.key}" value="${state[trim].schedule[group.key]?.date || ''}">
+          <small>${group.type}</small>
+          <div style="height:10px;"></div>
+          <label>Horário</label>
+          <input type="text" id="time_${trim}_${group.key}" value="${state[trim].schedule[group.key]?.time || ''}" placeholder="Ex.: 19:00 às 22:30">
+          <small>${state[trim].schedule[group.key]?.date ? 'Dia da semana: ' + getWeekdayName(state[trim].schedule[group.key].date) : 'Defina a data para exibir o dia da semana.'}</small>
+        `;
+        container.appendChild(field);
+      });
+
+      finalGroups.forEach(group => {
+        const dateInput = document.getElementById(`date_${trim}_${group.key}`);
+        const timeInput = document.getElementById(`time_${trim}_${group.key}`);
+
+        dateInput.addEventListener('input', (e) => {
+          state[trim].schedule[group.key].date = e.target.value;
+          saveState();
+          buildAdminDates(trim);
+          buildAdminMap(trim);
+          renderReport(trim);
+          renderWeeklySchedule(trim);
+        });
+
+        timeInput.addEventListener('input', (e) => {
+          state[trim].schedule[group.key].time = e.target.value;
+          saveState();
+          buildAdminMap(trim);
+          renderReport(trim);
+          renderWeeklySchedule(trim);
+        });
+      });
+    }
+
+    function buildAdminMap(trim) {
+      const container = document.getElementById(`adminMap_${trim}`);
+      container.innerHTML = '';
+      finalGroups.forEach(group => {
+        const row = document.createElement('div');
+        row.className = 'table-row';
+        row.innerHTML = `
+          <div><strong>${group.label}</strong></div>
+          <div>${group.type}</div>
+          <div>${formatDate(state[trim].schedule[group.key]?.date || '')} · ${formatTime(state[trim].schedule[group.key]?.time || '')}</div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function getSelectedFinalRepositions(trim) {
+      const selected = [];
+
+      finalGroups.forEach(group => {
+        const origins = [];
+        let active = false;
+
+        group.applies.forEach(rule => {
+          const [type, code] = rule.split(':');
+          Object.entries(baseData[type]).forEach(([day, items]) => {
+            if (items.includes(code)) {
+              const id = checkboxId(trim, type, day, code);
+              if (state[trim].checked[id]) {
+                active = true;
+                origins.push(`${trimesterConfigs[trim].prefix[type]} · ${day}`);
+              }
+            }
+          });
+        });
+
+        if (active) {
+          selected.push({
+            key: group.key,
+            label: group.label,
+            type: group.type,
+            date: state[trim].schedule[group.key]?.date || '',
+            time: state[trim].schedule[group.key]?.time || '',
+            origins: [...new Set(origins)]
+          });
+        }
+      });
+
+      return selected;
+    }
+
+    function renderReport(trim) {
+      const area = document.getElementById(`reportArea_${trim}`);
+      const selected = getSelectedFinalRepositions(trim);
+
+      if (!selected.length) {
+        area.innerHTML = `<div class="empty">Nenhuma prova marcada ainda neste trimestre. Marque as avaliações perdidas para gerar o relatório de reposição.</div>`;
+        return;
+      }
+
+      let html = `
+        <div class="summary-box">
+          <strong>Total de reposições necessárias neste trimestre: ${selected.length}</strong>
+          <div class="muted" style="margin-top:6px;">A lista abaixo já considera a prova única por disciplina e a redação unificada.</div>
+        </div>
+        <div class="report-list">
+      `;
+
+      selected.forEach(item => {
+        const typeClass = item.type.includes('Simulado') ? 'green' : item.type.includes('Redação') ? 'yellow' : 'blue';
+        html += `
+          <div class="report-item">
+            <strong>${item.label}</strong>
+            <div class="pill ${typeClass}">${item.type}</div>
+            <div class="muted" style="margin-top:8px;"><strong>Origem marcada:</strong> ${item.origins.join(' • ')}</div>
+            <div class="muted" style="margin-top:6px;"><strong>Data da reposição:</strong> ${formatDate(item.date)}</div>
+            <div class="muted" style="margin-top:6px;"><strong>Horário:</strong> ${formatTime(item.time)}</div>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      area.innerHTML = html;
+    }
+
+    function renderWeeklySchedule(trim) {
+      const container = document.getElementById(`weeklyScheduleAluno_${trim}`);
+      const selected = getSelectedFinalRepositions(trim).filter(item => item.date);
+
+      if (!selected.length) {
+        container.innerHTML = `<div class="empty">Cadastre as datas e horários na aba administrativa deste trimestre. A rotina semanal aparecerá automaticamente aqui.</div>`;
+        return;
+      }
+
+      const order = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
+      const weekdayIndex = {
+        'domingo': 0,
+        'segunda-feira': 1,
+        'terça-feira': 2,
+        'quarta-feira': 3,
+        'quinta-feira': 4,
+        'sexta-feira': 5,
+        'sábado': 6
+      };
+
+      const uniqueDates = [...new Set(selected.map(item => item.date).filter(Boolean))].sort();
+      const weekGroups = [];
+      let currentWeek = [];
+
+      uniqueDates.forEach(date => {
+        const name = getWeekdayName(date);
+        const idx = weekdayIndex[name];
+        if (!currentWeek.length) {
+          currentWeek.push(date);
+          return;
+        }
+        const prev = currentWeek[currentWeek.length - 1];
+        const prevIdx = weekdayIndex[getWeekdayName(prev)];
+        if (idx <= prevIdx) {
+          weekGroups.push(currentWeek);
+          currentWeek = [date];
+        } else {
+          currentWeek.push(date);
+        }
+      });
+      if (currentWeek.length) weekGroups.push(currentWeek);
+
+      let html = '';
+
+      weekGroups.forEach((datesInWeek, weekNumber) => {
+        const grouped = Object.fromEntries(order.map(day => [day, []]));
+
+        selected.forEach(item => {
+          if (datesInWeek.includes(item.date)) {
+            const weekday = getWeekdayName(item.date);
+            if (grouped[weekday]) grouped[weekday].push(item);
+          }
+        });
+
+        order.forEach(day => {
+          grouped[day].sort((a, b) => {
+            const dateCmp = (a.date || '').localeCompare(b.date || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (a.time || '99:99').toString().localeCompare((b.time || '99:99').toString());
+          });
+        });
+
+        const dayDates = {};
+        order.forEach(day => {
+          const dates = [...new Set(grouped[day].map(item => item.date).filter(Boolean))];
+          dayDates[day] = dates.map(formatDate).join(' • ');
+        });
+
+        html += `<div class="week-block">`;
+        html += `<div class="week-block-title">Semana ${weekNumber + 1}</div>`;
+        html += `<div class="weekly-grid">`;
+
+        order.forEach(day => {
+          const headerDate = dayDates[day] ? `<span class="week-date">${dayDates[day]}</span>` : `<span class="week-date">sem data programada</span>`;
+          html += `<div class="week-col"><h4>${day}${headerDate}</h4><div class="week-content">`;
+          if (!grouped[day].length) {
+            html += `<div class="muted">Sem provas programadas.</div>`;
+          } else {
+            grouped[day].forEach(item => {
+              html += `
+                <div class="week-item">
+                  <strong>${item.label}</strong>
+                  <div class="muted" style="margin-top:6px;"><strong>Horário:</strong> ${formatTime(item.time)}</div>
+                  <div class="muted" style="margin-top:4px;"><strong>Tipo:</strong> ${item.type}</div>
+                </div>
+              `;
+            });
+          }
+          html += '</div></div>';
+        });
+
+        html += '</div></div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    function attachCheckboxEvents(trim) {
+      document.querySelectorAll(`input[type="checkbox"][data-trim="${trim}"][data-id]`).forEach(input => {
+        input.onchange = (e) => {
+          state[trim].checked[e.target.dataset.id] = e.target.checked;
+          saveState();
+          renderStudentPanel(trim);
+        };
+      });
+
+      document.querySelectorAll(`input.day-master[data-trim="${trim}"]`).forEach(input => {
+        input.onchange = (e) => {
+          const type = e.target.dataset.type;
+          const day = e.target.dataset.day;
+          const checked = e.target.checked;
+          (baseData[type][day] || []).forEach(code => {
+            const id = checkboxId(trim, type, day, code);
+            state[trim].checked[id] = checked;
+          });
+          saveState();
+          renderStudentPanel(trim);
+        };
+      });
+    }
+
+    function clearChecksOnly(trim) {
+      state[trim].checked = {};
+      saveState();
+      renderStudentPanel(trim);
+    }
+    window.clearChecksOnly = clearChecksOnly;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        if (target === 'painelAdmin' && !adminUnlocked) {
+          const entered = prompt('Digite a senha para acessar o painel administrativo:');
+          if (entered !== ADMIN_PASSWORD) {
+            alert('Senha incorreta.');
+            return;
+          }
+          adminUnlocked = true;
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const parent = btn.dataset.parent;
+        const subtab = btn.dataset.subtab;
+        document.querySelectorAll(`.subtab-btn[data-parent="${parent}"]`).forEach(b => b.classList.remove('active'));
+        document.querySelectorAll(`#${parent} .subtab-panel`).forEach(panel => panel.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(subtab).classList.add('active');
+      });
+    });
+
+    Object.keys(trimesterConfigs).forEach(trim => {
+      renderStudentPanel(trim);
+      renderAdminPanel(trim);
+    });
+  </script>
+
+<script>
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));
+}
+</script>
+</body>
+
+</html>
